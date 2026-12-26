@@ -1,1 +1,499 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WireGuard4582 — پنل و لینک ساب</title>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg: #070b12;
+      --card: #101724;
+      --card-2: #172133;
+      --border: #26344d;
+      --text: #eef3fb;
+      --muted: #8fa1bc;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Vazirmatn", sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(56,189,248,.14), transparent 38%),
+        radial-gradient(circle at 85% 90%, rgba(34,197,94,.12), transparent 38%),
+        var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; }
+    .sub-wrap { max-width: 520px; margin: 24px auto; }
+    .card {
+      background: rgba(16, 23, 36, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 18px 45px rgba(0,0,0,.35);
+      backdrop-filter: blur(8px);
+    }
+    .top {
+      display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center;
+    }
+    .brand h1 { margin: 0; font-size: 1.3rem; color: var(--accent); letter-spacing: .2px; }
+    .brand p { margin: 4px 0 0; color: var(--muted); font-size: 0.85rem; }
+    .stats { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 999px;
+      padding: 6px 12px; font-size: 0.8rem;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
+    input, select {
+      width: 100%; background: #0a101b; color: var(--text); border: 1px solid var(--border);
+      border-radius: 11px; padding: 10px; font-size: 0.9rem; outline: none;
+    }
+    input:focus, select:focus { border-color: var(--accent); }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    button, a.btn {
+      border: 1px solid var(--border); background: var(--card-2); color: var(--text);
+      padding: 9px 13px; border-radius: 11px; cursor: pointer; font-size: 0.84rem;
+      font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
+    }
+    button.primary, a.btn.primary { background: var(--accent); color: #05111a; border-color: transparent; }
+    button.ok, a.btn.ok { background: var(--accent-2); color: #04140a; border-color: transparent; }
+    button.warn { background: var(--warn); color: #191002; border-color: transparent; }
+    button.danger { background: var(--danger); color: #fff; border-color: transparent; }
+    .list { display: grid; gap: 12px; }
+    .cfg.disabled { opacity: 0.65; border-style: dashed; }
+    .cfg-head {
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center;
+      margin-bottom: 10px;
+    }
+    .badge {
+      font-size: 0.74rem; padding: 3px 10px; border-radius: 999px; font-weight: 700;
+    }
+    .badge.on { background: rgba(34,197,94,.18); color: #4ade80; }
+    .badge.off { background: rgba(245,158,11,.18); color: #fbbf24; }
+    .badge.del { background: rgba(239,68,68,.18); color: #f87171; }
+    .meta-row {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; font-size: 0.8rem; color: var(--muted);
+    }
+    .meta-chip {
+      background: #0b1220; border: 1px solid var(--border); border-radius: 8px; padding: 5px 9px;
+    }
+    pre {
+      margin: 0; background: #070c15; border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; overflow-x: auto; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem; line-height: 1.5; direction: ltr; text-align: left;
+    }
+    .sub-link-box {
+      margin-top: 10px; background: #070c15; border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 10px; font-size: 0.76rem; color: var(--accent);
+      word-break: break-all; direction: ltr; text-align: left;
+    }
+    .sub-info-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0;
+    }
+    .info-tile {
+      background: #0a111e; border: 1px solid var(--border); border-radius: 12px; padding: 12px;
+    }
+    .info-tile span { display: block; color: var(--muted); font-size: 0.76rem; margin-bottom: 4px; }
+    .info-tile strong { font-size: 0.95rem; color: var(--text); }
+    .progress-bar {
+      width: 100%; height: 10px; background: #0a111e; border: 1px solid var(--border);
+      border-radius: 999px; overflow: hidden; margin: 10px 0 6px;
+    }
+    .progress-fill {
+      height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      border-radius: 999px;
+    }
+    .expired-box {
+      text-align: center; padding: 28px 18px;
+    }
+    .expired-icon {
+      font-size: 3rem; margin-bottom: 10px;
+    }
+    .expired-box h2 { margin: 0 0 10px; color: #f87171; font-size: 1.2rem; }
+    .expired-box p { margin: 0 0 18px; color: var(--text); line-height: 1.8; font-size: 0.95rem; }
+    .modal {
+      position: fixed; inset: 0; background: rgba(0,0,0,.76); display: none;
+      align-items: center; justify-content: center; padding: 16px; z-index: 60;
+    }
+    .modal.open { display: flex; }
+    .modal-box {
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+      padding: 20px; width: 100%; max-width: 460px; text-align: center;
+    }
+    #qrBox, #subQrBox {
+      display: flex; justify-content: center; background: #fff; padding: 14px;
+      border-radius: 12px; margin: 14px auto; width: fit-content;
+    }
+    .msg { font-size: 0.85rem; color: #4ade80; min-height: 20px; margin-top: 8px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
 
+  <!-- بخش 1: پنل مدیریت -->
+  <div class="wrap" id="adminView">
+    <div class="card top">
+      <div class="brand">
+        <h1>WireGuard4582</h1>
+        <p>پنل مدیریت وایرگارد + ساخت لینک ساب واقعی GitHub Pages</p>
+      </div>
+      <div class="stats">
+        <span class="pill">حجم پیش‌فرض: 100000000</span>
+        <span class="pill">مدت: ۲ ماه</span>
+        <span class="pill">سقف: ۱۰۰۰</span>
+        <span class="pill" id="countPill">تعداد: ۰</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin:0 0 12px;font-size:1rem;">ساخت کانفیگ جدید</h3>
+      <div class="grid">
+        <div>
+          <label>نام کانفیگ</label>
+          <input id="fName" placeholder="مثلاً: WG-Game-01" />
+        </div>
+        <div>
+          <label>بخش آخر IP (10.66.66.[IP]/32)</label>
+          <input id="fIp" type="number" min="2" max="254" value="10" />
+        </div>
+        <div>
+          <label>IP سرور (Endpoint)</label>
+          <input id="fServer" placeholder="198.51.100.10" />
+        </div>
+        <div>
+          <label>پورت</label>
+          <input id="fPort" type="number" min="1" max="65535" value="51820" />
+        </div>
+        <div>
+          <label>حجم کل (گیگابایت)</label>
+          <input id="fTotalGb" type="number" min="1" value="100" />
+        </div>
+        <div>
+          <label>مدت (روز)</label>
+          <input id="fDays" type="number" min="1" value="60" />
+        </div>
+        <div>
+          <label>نوع سیم‌کارت</label>
+          <select id="fSim">
+            <option value="همراه اول">همراه اول</option>
+            <option value="ایرانسل">ایرانسل</option>
+            <option value="رایتل">رایتل</option>
+            <option value="همه اپراتورها">همه اپراتورها</option>
+          </select>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="primary" onclick="createConfig()">ساخت کانفیگ + لینک ساب</button>
+      </div>
+      <div class="msg" id="statusMsg"></div>
+    </div>
+
+    <div class="list" id="cfgList"></div>
+  </div>
+
+  <!-- بخش 2: صفحه اختصاصی لینک ساب (مستقل از پنل) -->
+  <div class="sub-wrap hidden" id="subView">
+    <div id="subContent"></div>
+  </div>
+
+  <!-- مودال QR -->
+  <div class="modal" id="qrModal">
+    <div class="modal-box">
+      <h3 id="qrTitle" style="margin:0;">QR Code</h3>
+      <div id="qrBox"></div>
+      <button class="danger" onclick="closeQr()">بستن</button>
+    </div>
+  </div>
+
+  <!-- مودال ویرایش -->
+  <div class="modal" id="editModal">
+    <div class="modal-box" style="text-align:right;">
+      <h3 style="margin:0 0 12px;">ویرایش کانفیگ</h3>
+      <input type="hidden" id="eId" />
+      <div class="grid" style="margin-bottom:10px;">
+        <div><label>نام کانفیگ</label><input id="eName" /></div>
+        <div><label>IP بخش آخر</label><input id="eIp" type="number" min="2" max="254" /></div>
+        <div><label>IP سرور</label><input id="eServer" /></div>
+        <div><label>پورت</label><input id="ePort" type="number" min="1" max="65535" /></div>
+        <div><label>حجم کل (گیگ)</label><input id="eTotalGb" type="number" min="1" /></div>
+        <div><label>حجم مصرفی (گیگ)</label><input id="eUsedGb" type="number" min="0" step="0.1" /></div>
+        <div><label>مدت (روز)</label><input id="eDays" type="number" min="1" /></div>
+        <div>
+          <label>نوع سیم‌کارت</label>
+          <select id="eSim">
+            <option value="همراه اول">همراه اول</option>
+            <option value="ایرانسل">ایرانسل</option>
+            <option value="رایتل">رایتل</option>
+            <option value="همه اپراتورها">همه اپراتورها</option>
+          </select>
+        </div>
+      </div>
+      <label>PrivateKey (۴۴ کاراکتر Base64)</label>
+      <input id="ePriv" dir="ltr" style="margin-bottom:8px;" />
+      <label>PublicKey (۴۴ کاراکتر Base64)</label>
+      <input id="ePub" dir="ltr" style="margin-bottom:12px;" />
+      <div class="actions">
+        <button class="ok" onclick="saveEdit()">ذخیره تغییرات</button>
+        <button onclick="closeEdit()">لغو</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "wireguard4582_panel_v2";
+    const DELETED_KEY = "wireguard4582_deleted_ids_v2";
+    const SUPPORT_TG = "https://t.me/misi4582";
+    const SUPPORT_ID = "@misi4582";
+
+    let configs = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    let deletedIds = JSON.parse(localStorage.getItem(DELETED_KEY) || "[]");
+
+    // کلید ۳۲ بایتی معتبر Base64 (۴۴ کاراکتر)
+    function randomBase64Key() {
+      const bytes = new Uint8Array(32);
+      crypto.getRandomValues(bytes);
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    function encodeSubData(obj) {
+      const json = JSON.stringify(obj);
+      const bytes = new TextEncoder().encode(json);
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function decodeSubData(str) {
+      try {
+        let b64 = str.replace(/-/g, "+").replace(/_/g, "/");
+        while (b64.length % 4) b64 += "=";
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return JSON.parse(new TextDecoder().decode(bytes));
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function buildConfText(c) {
+      return [
+        "[Interface]",
+        `PrivateKey = ${c.privateKey}`,
+        `Address = 10.66.66.${c.ipLast}/32`,
+        "DNS = 1.1.1.1, 8.8.8.8",
+        "MTU = 1280",
+        "",
+        "[Peer]",
+        `PublicKey = ${c.publicKey}`,
+        "AllowedIPs = 0.0.0.0/0, ::/0",
+        `Endpoint = ${c.server}:${c.port}`,
+        "PersistentKeepalive = 15"
+      ].join("\n");
+    }
+
+    function getSubUrl(c) {
+      const base = window.location.href.split("#")[0].split("?")[0];
+      const payload = encodeSubData(c);
+      return `${base}#sub=${payload}`;
+    }
+
+    function remainingDays(c) {
+      const expireAt = c.createdAt + c.days * 86400000;
+      const diff = Math.ceil((expireAt - Date.now()) / 86400000);
+      return Math.max(0, diff);
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+
+    function saveAll() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(configs));
+      localStorage.setItem(DELETED_KEY, JSON.stringify(deletedIds));
+      renderAdmin();
+    }
+
+    function setMsg(text, isErr = false) {
+      const el = document.getElementById("statusMsg");
+      if (!el) return;
+      el.style.color = isErr ? "#f87171" : "#4ade80";
+      el.textContent = text;
+    }
+
+    function createConfig() {
+      if (configs.length >= 1000) {
+        setMsg("به سقف ۱۰۰۰ کاربر رسیده‌اید.", true);
+        return;
+      }
+      const name = (document.getElementById("fName").value || "").trim() || `WireGuard4582-${configs.length + 1}`;
+      const ipLast = parseInt(document.getElementById("fIp").value, 10) || 10;
+      const server = (document.getElementById("fServer").value || "").trim() || "198.51.100.10";
+      const port = parseInt(document.getElementById("fPort").value, 10) || 51820;
+      const totalGb = parseFloat(document.getElementById("fTotalGb").value) || 100;
+      const days = parseInt(document.getElementById("fDays").value, 10) || 60;
+      const sim = document.getElementById("fSim").value;
+
+      configs.unshift({
+        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
+        name,
+        ipLast,
+        server,
+        port,
+        totalGb,
+        usedGb: 0,
+        days,
+        sim,
+        createdAt: Date.now(),
+        privateKey: randomBase64Key(),
+        publicKey: randomBase64Key(),
+        enabled: true
+      });
+      saveAll();
+      setMsg(`کانفیگ «${name}» و لینک ساب آن ساخته شد.`);
+    }
+
+    function toggleConfig(id) {
+      const item = configs.find(x => x.id === id);
+      if (!item) return;
+      item.enabled = !item.enabled;
+      saveAll();
+      setMsg(item.enabled ? `کانفیگ «${item.name}» فعال شد.` : `کانفیگ «${item.name}» غیرفعال شد.`);
+    }
+
+    function deleteConfig(id) {
+      if (!deletedIds.includes(id)) deletedIds.push(id);
+      configs = configs.filter(x => x.id !== id);
+      saveAll();
+      setMsg("کانفیگ حذف شد.");
+    }
+
+    function downloadConfObj(c) {
+      const blob = new Blob([buildConfText(c)], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${c.name.replace(/[^\w.-]+/g, "_")}.conf`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function downloadConf(id) {
+      const item = configs.find(x => x.id === id);
+      if (item) downloadConfObj(item);
+    }
+
+    function copyText(text, okMsg) {
+      navigator.clipboard?.writeText(text).then(() => setMsg(okMsg)).catch(() => setMsg(okMsg));
+    }
+
+    function copySub(id) {
+      const item = configs.find(x => x.id === id);
+      if (!item) return;
+      copyText(getSubUrl(item), `لینک ساب «${item.name}» کپی شد.`);
+    }
+
+    function copyConf(id) {
+      const item = configs.find(x => x.id === id);
+      if (!item) return;
+      copyText(buildConfText(item), `کانفیگ «${item.name}» کپی شد.`);
+    }
+
+    function openQr(id) {
+      const item = configs.find(x => x.id === id);
+      if (!item) return;
+      const box = document.getElementById("qrBox");
+      box.innerHTML = "";
+      document.getElementById("qrTitle").textContent = `QR Code — ${item.name}`;
+      new QRCode(box, {
+        text: buildConfText(item),
+        width: 240,
+        height: 240,
+        correctLevel: QRCode.CorrectLevel.M
+      });
+      document.getElementById("qrModal").classList.add("open");
+    }
+
+    function closeQr() { document.getElementById("qrModal").classList.remove("open"); }
+
+    function openEdit(id) {
+      const item = configs.find(x => x.id === id);
+      if (!item) return;
+      document.getElementById("eId").value = item.id;
+      document.getElementById("eName").value = item.name;
+      document.getElementById("eIp").value = item.ipLast;
+      document.getElementById("eServer").value = item.server;
+      document.getElementById("ePort").value = item.port;
+      document.getElementById("eTotalGb").value = item.totalGb;
+      document.getElementById("eUsedGb").value = item.usedGb || 0;
+      document.getElementById("eDays").value = item.days;
+      document.getElementById("eSim").value = item.sim;
+      document.getElementById("ePriv").value = item.privateKey;
+      document.getElementById("ePub").value = item.publicKey;
+      document.getElementById("editModal").classList.add("open");
+    }
+
+    function closeEdit() { document.getElementById("editModal").classList.remove("open"); }
+
+    function saveEdit() {
+      const id = document.getElementById("eId").value;
+      const item = configs.find(x => x.id === id);
+      if (!item) return;
+      item.name = (document.getElementById("eName").value || "").trim() || item.name;
+      item.ipLast = parseInt(document.getElementById("eIp").value, 10) || item.ipLast;
+      item.server = (document.getElementById("eServer").value || "").trim() || item.server;
+      item.port = parseInt(document.getElementById("ePort").value, 10) || item.port;
+      item.totalGb = parseFloat(document.getElementById("eTotalGb").value) || item.totalGb;
+      item.usedGb = parseFloat(document.getElementById("eUsedGb").value) || 0;
+      item.days = parseInt(document.getElementById("eDays").value, 10) || item.days;
+      item.sim = document.getElementById("eSim").value;
+      item.privateKey = (document.getElementById("ePriv").value || "").trim() || item.privateKey;
+      item.publicKey = (document.getElementById("ePub").value || "").trim() || item.publicKey;
+      closeEdit();
+      saveAll();
+      setMsg(`تغییرات «${item.name}» ذخیره شد.`);
+    }
+
+    function renderAdmin() {
+      document.getElementById("countPill").textContent = `تعداد: ${configs.length}`;
+      const list = document.getElementById("cfgList");
+      if (!configs.length) {
+        list.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);">هنوز کانفیگی ساخته نشده است.</div>`;
+        return;
+      }
+      list.innerHTML = configs.map(c => {
+        const subUrl = getSubUrl(c);
+        const daysLeft = remainingDays(c);
+        return `
+          <div class="card cfg ${c.enabled ? "" : "disabled"}">
+            <div class="cfg-head">
+              <div>
+                <strong>${escapeHtml(c.name)}</strong>
+                <span class="badge ${c.enabled ? "on" : "off"}">${c.enabled ? "فعال" : "غیرفعال"}</span>
+              </div>
+              <div class="actions" style="margin:0;">
+                <button class="primary" onclick="copySub('${c.id}')">کپی لینک ساب</button>
+                <button class="ok" onclick="downloadConf('${c.id}')">دانلود .conf</button>
+                <button onclick="openQr('${c.id}')">QR</button>
+                <button onclick="copyConf('${c.id}')">کپی متن</button>
+                <button class="warn" onclick="openEdit('${c.id}')">ویرایش</button>
+                <button onclick="toggleConfig('${c.id}')">${c.enabled ? "غیرفعال کردن" : "فعال کردن"}</button>
+                <button class="danger" onclick="deleteConfig('${c.id}')">حذف</button>
+              </div>
+            </div>
+            <div class="meta-row">
+              <span class="meta-chip">سیم‌کارت: ${escapeHtml(c.sim)}</span>
+              <span class="meta-chip">IP: ${escapeHtml(c.server)}:${c.port}</span>
+              <span class="meta-chip">حجم: ${c.usedGb || 0} / ${c.totalGb} GB</span>
+              <span class="meta-chip">مانده: ${daysLeft} روز</span>
+    
